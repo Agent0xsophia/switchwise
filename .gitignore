@@ -1,0 +1,17 @@
+﻿node_modules/
+dist/
+.env
+.env.local
+.playwright/
+test-results/
+playwright-report/
+*.log
+
+# research screenshots of other products, design drafts and review runs stay local
+
+# reference screenshots of other products, design drafts and review runs stay local
+docs/research/**
+docs/design-proposal/**
+docs/review/**
+docs/web/**
+probe.ts

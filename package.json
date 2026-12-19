@@ -1,0 +1,34 @@
+{
+  "name": "switchwise",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n web,api -c green,cyan \"npm run dev -w @switchwise/web\" \"npm run dev -w @switchwise/server\"",
+    "dev:web": "npm run dev -w @switchwise/web",
+    "dev:api": "npm run dev -w @switchwise/server",
+    "build": "npm run build -w @switchwise/web",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc -p packages/engine && tsc -p apps/server && tsc -p apps/web --noEmit"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "fast-check": "^5.0.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "@openuidev/lang-core": false,
+    "esbuild@0.28.2": true
+  }
+}

@@ -1,0 +1,20 @@
+const { chromium } = require("@playwright/test");
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1366, height: 900 } });
+  p.on("pageerror", e => console.log("pageerror:", e.message.slice(0, 300)));
+  await p.goto("http://127.0.0.1:5173/");
+  await p.getByRole("button", { name: /See a sample plan/ }).first().click();
+  await p.getByRole("button", { name: /^See my plan/ }).last().click();
+  await p.locator("section.whatif").waitFor({ timeout: 60000 });
+  await p.getByRole("button", { name: "Fuel goes up 20%" }).click();
+  await p.locator(".whatif-panel .openui-card").first().waitFor({ timeout: 45000 });
+  await p.waitForTimeout(1500);
+  const html = await p.locator("section.whatif").innerHTML();
+  console.log("len", html.length, "has panel", html.includes("whatif-panel"), "native", html.includes("whatif-native"));
+  console.log((await p.locator(".whatif-panel").innerText().catch(e => "ERR " + e.message)).slice(0, 1200));
+  await p.locator("section.whatif").scrollIntoViewIfNeeded();
+  await p.waitForTimeout(300);
+  await p.locator("section.whatif").screenshot({ path: "docs/review/whatif.png" });
+  await b.close();
+})();

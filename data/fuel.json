@@ -1,0 +1,4 @@
+[
+  {"id":"dailyfuels-pms-ng-2026-12-18","fuel":"petrol","priceKoboPerLitre":109400,"sourceUrl":"https://dailyfuels.com/nigeria/","sourceDate":"2026-12-18","verifiedOn":"2026-12-18","region":"Nigeria","publisher":"DailyFuels","notes":"National retail reference, not a city or station quote. User should replace with their pump price."},
+  {"id":"dailyfuels-ago-ng-2026-12-18","fuel":"diesel","priceKoboPerLitre":146800,"sourceUrl":"https://dailyfuels.com/nigeria/","sourceDate":"2026-12-18","verifiedOn":"2026-12-18","region":"Nigeria","publisher":"DailyFuels","notes":"National retail reference, not a city or station quote. User should replace with their pump price."}
+]
