@@ -86,3 +86,5 @@ Rerun 2026-12-19 11:26: typecheck, build, 15/15 unit, 16/16 Playwright all pass.
 2026-12-19: LIVE at https://switchwise.vercel.app (Vercel project switchwise in team agent0xsophia, GitHub auto-deploy on push). Build uses Build Output API (scripts/build-vercel.mjs). Verified live: /api/health 200 (aiEnabled false), SPA routes 200, /api/nope 404, browser flow no errors, N26,025, what-if +N3,841.
 
 2026-12-19: Live AI fixes. Server: the OpenUI reading was cancelled on current Node because req 'close' fires after the body is read; it now aborts only on a real client disconnect. Monid: when the first query names no price, a second read-only 'price ... naira per litre' query runs (social hosts excluded) and up to 3 headlines are kept. brand/ (X kit) added to .gitignore. E2E review/accessibility mocks updated to the current /api/plan/stream URL. Verified: typecheck, 15 unit, 16 e2e.
+
+2026-12-19: README rewritten (problem, solution, builder, architecture, stack, Monid second query, roadmap link). Fixed the broken naira sign (the file was saved with double-encoded UTF-8).
