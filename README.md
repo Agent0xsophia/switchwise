@@ -50,7 +50,7 @@ It works in light and dark mode, on phone and desktop:
 
 ## Who built it
 
-Built by Aje Oluwasun Isaac ([@Agent0xsophia](https://github.com/Agent0xsophia)) for the OpenUI Burn The Chat buildathon, December 2026.
+Built by [@Agent0xsophia](https://github.com/Agent0xsophia) for the OpenUI Burn The Chat buildathon, December 2026.
 
 ## How it fits together
 
