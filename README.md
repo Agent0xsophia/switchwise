@@ -98,12 +98,12 @@ Current: 15 unit tests and 16 browser tests (full journey, what-if keep/undo, Mo
 
 ## Deploy
 
-The whole product runs on Vercel: the site is a static build and the API is one serverless function (`api/index.mjs`, built from `apps/server` by `npm run build:api`, same address, no CORS, no sleeping server). Every API call is self-contained: the browser sends its input, the engine calculates, OpenUI streams back.
+The whole product runs on one Vercel project (https://switchwise.vercel.app), in the agent0xsophia team, with auto-deploy on every push to `main`. `npm run build:vercel` (`scripts/build-vercel.mjs`) writes Vercel's Build Output API layout: the static site from `apps/web/dist`, and the whole API as one Node function at `/api/*` (bundled with esbuild). Every API call is self-contained: the browser sends its input, the engine calculates, and OpenUI streams back.
 
-- **Public demo (no keys):** Add New > Project > this repo, preset Other (settings come from `vercel.json`), Deploy. The API reports `aiEnabled: false`; the site then says the OpenUI drawings and the Monid check are off, and every plan and number still calculates in the browser. No credit is ever spent.
-- **To switch the AI on later:** add `NEBIUS_API_KEY`, `MODEL_PROVIDER=nebius`, `MODEL_NAME` and `MONID_API_KEY` in Vercel > Settings > Environment Variables, then redeploy. The site switches itself on from the health check. Keys stay server-side only.
+- **Public demo (no keys):** the function reports `aiEnabled: false`; the site then says the OpenUI drawings and the Monid check are off, while every plan and number still calculates in the browser. No credit is spent.
+- **To switch the AI on later:** add `NEBIUS_API_KEY`, `MODEL_PROVIDER=nebius`, `MODEL_NAME` and `MONID_API_KEY` in Vercel > Settings > Environment Variables and redeploy. The site switches on by itself from the health check. Keys stay server-side only.
 
-Local development (`npm run dev`) works the same way against the API on port 8787.
+Local development (`npm run dev`) runs the same API on port 8787.
 ## Limitations
 
 - Tariffs and fuel prices are dated national or band references, not your exact bill or station price.

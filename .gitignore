@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 dist/
 .env
 .env.local
@@ -40,5 +40,9 @@ coverage/
 recordings/
 
 
-# built Vercel function (produced by npm run build:api)
+# built local API bundle (npm run build:api)
 api/index.mjs
+.vercel
+.env*
+.vercel
+
