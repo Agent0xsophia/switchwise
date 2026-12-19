@@ -24,3 +24,6 @@ The OpenUI Lang reading is generated through Nebius Token Factory (OpenAI-compat
 
 ## 2026-12-19 - V4 ochre, what-if taps, Monid tap-to-use (user approved)
 Yellow toned to a dull ochre (#c8922a dark, #b07a12 light) after user feedback that the bright yellow was too much. What-if presets rerun the engine and OpenUI draws a now/then screen; keep or undo. Monid extracts per-litre prices from Nigerian fuel news and only suggests them; the plan changes only when the user taps Use this price. That is our Best Use of Monid.
+
+## 2026-12-19 - One host: Vercel only (user request)
+No Render. Site and API both on Vercel (static + serverless function), same origin. Public deploy runs with no keys: API reports aiEnabled false, site says the OpenUI drawings and Monid check are off. Keys, if ever added in Vercel settings, switch them on without code changes. The API holds no session state so it survives serverless cold starts.

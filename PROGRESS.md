@@ -78,3 +78,7 @@ Rerun 2026-12-19 11:26: typecheck, build, 15/15 unit, 16/16 Playwright all pass.
 2026-12-19: First public push to github.com/Agent0xsophia/switchwise as agent0xsophia. Not pushed: .env, node_modules, competitor/reference screenshots (docs/research, docs/design-proposal, docs/review), probe.ts.
 
 2026-12-19: Submission is on burnthechat.com (not Devpost). Entry: name, one line, Application track, repo, ~1 min video, select Best Use of Monid, optional Leaderboard; plus a public X/LinkedIn post tagging @openuidev with the project link.
+
+2026-12-19 (uncommitted, awaiting user's push): public no-key demo mode (banner, reading/what-if/Monid say 'off in this public demo'; what-if numbers computed in the browser), wake-up notice for hosted API, keep-alive workflow, Vercel + Render config, Playwright starts the API. Verified: typecheck, 15 unit, 16 e2e, offline production build checked in a browser (no console errors; Amaka N26,025; fuel after keep N1,313). Roadmap: docs/ROADMAP.md.
+
+2026-12-19 (uncommitted): Render dropped at user request. Whole product now on Vercel: site + one serverless function (api/index.mjs from apps/server). API is stateless: browser POSTs input to /api/plan/stream and /api/whatif/stream, SSE comes straight back; health reports aiEnabled so the site turns the OpenUI/Monid features off when no key is attached and on again when keys are added. Verified: typecheck, 15 unit, 16 e2e, bundled function health/400 check.

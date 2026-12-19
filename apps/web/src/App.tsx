@@ -14,7 +14,11 @@ import "./styles.css";
 import "./redesign.css";
 import "./v3.css";
 
-const apiUrl = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8787").replace(/\/$/, "");
+// Same origin in production (Vercel functions), the local API in development, or VITE_API_URL.
+const apiUrl = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://127.0.0.1:8787" : "")).replace(/\/$/, "");
+// The API says whether AI keys are attached. Everything the engine can do runs in the browser;
+// when no key is attached, the OpenUI drawings and Monid check say so instead of failing.
+const OFFLINE_MESSAGE = "Off in this public demo: no model key is attached, so nothing is spent. Every number here comes from the same engine, calculated in your browser. Run Switchwise locally with your own key to see OpenUI and Monid live.";
 export type WhatIfState = { preset: WhatIfPreset; state: GenerationState; lang: string | null; message: string; before: number | null; after: number | null; rendererError: boolean };
 type Screen = "landing" | "learn" | "wizard" | "plan";
 const learnSlugFromPath = (): LearnSlug | null => learnPages.find(page => location.pathname === `/learn/${page.slug}`)?.slug ?? null;
@@ -45,8 +49,9 @@ export default function App() {
   const requestSequence = useRef(0);
   const savedSequence = useRef(0);
   const { theme, toggle } = useTheme();
-  // A hosted API on a free plan sleeps; skip the check on a local dev API.
-  const wake = useServerWake(apiUrl, !/\/\/(127\.0\.0\.1|localhost)(:|$)/.test(apiUrl));
+  const wake = useServerWake(apiUrl);
+  // Unknown (still checking) counts as live: a failed call shows an honest degraded message.
+  const live = wake.ai !== false;
   const errors = useMemo(() => validatePlan(input), [input]);
   const effectiveInput = useMemo(() => ({ ...input, battery: input.battery ?? { dod: 0.8, efficiency: 0.85 }, generator: input.generator ? { ...input.generator, fuelPriceKoboPerLitre: Math.round(input.generator.fuelPriceKoboPerLitre * (1 + fuelDelta / 100)) } : undefined }), [input, fuelDelta]);
   const navigate = (next: Screen, path = "/", slug: LearnSlug | null = null) => {
@@ -92,12 +97,9 @@ export default function App() {
     if (!calculation.plan) return;
     navigate("plan");
     const requestId = ++requestSequence.current; setGeneratedLang(null); setRendererError(false); setGenerationState("streaming"); setGenerationMessage("Requesting a generated plan reading…");
+    if (!live) { setGenerationState("degraded"); setGenerationMessage(OFFLINE_MESSAGE); return; }
     try {
-      const response = await fetch(`${apiUrl}/api/plan`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ input: override ?? effectiveInput, intent: "plan" }) });
-      if (!response.ok) throw new Error("The plan service could not accept this request.");
-      const payload = await response.json() as { planId?: string };
-      if (!payload.planId) throw new Error("The plan service did not return a plan id.");
-      const stream = await fetch(`${apiUrl}/api/plan/${encodeURIComponent(payload.planId)}/stream?intent=plan`);
+      const stream = await fetch(`${apiUrl}/api/plan/stream`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ input: override ?? effectiveInput, intent: "plan" }) });
       let lang = ""; let fallback = false;
       await readSSE(stream, (event, data) => {
         const text = typeof data.text === "string" ? data.text : undefined;
@@ -117,17 +119,24 @@ export default function App() {
     if (!calculation.plan) return;
     const id = ++whatIfSequence.current;
     setWhatIf({ preset, state: "streaming", lang: null, message: "Recalculating your plan and drawing the comparison…", before: null, after: null, rendererError: false });
+    if (!live) {
+      try {
+        const month = (value: PlanInputRaw) => { const result = safePlan(value); return (result.grid?.totalMonthKobo ?? 0) + (result.generator?.spendMonthKobo ?? 0); };
+        const before = month(effectiveInput);
+        const after = month(preset.apply(effectiveInput));
+        patchWhatIf(id, () => ({ state: "degraded", before, after, message: OFFLINE_MESSAGE }));
+      } catch {
+        patchWhatIf(id, () => ({ state: "degraded", message: "This change could not be calculated. Your plan is unchanged." }));
+      }
+      return;
+    }
     try {
       const change = preset.apply(effectiveInput);
-      const response = await fetch(`${apiUrl}/api/whatif`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ input: effectiveInput, change, key: preset.key }) });
-      if (!response.ok) throw new Error("The what-if service could not accept this test.");
-      const payload = await response.json() as { id?: string; before?: number; after?: number };
-      if (!payload.id) throw new Error("The what-if service did not return an id.");
-      patchWhatIf(id, () => ({ before: payload.before ?? null, after: payload.after ?? null }));
-      const stream = await fetch(`${apiUrl}/api/whatif/${encodeURIComponent(payload.id)}/stream?key=${encodeURIComponent(preset.key)}`);
+      const stream = await fetch(`${apiUrl}/api/whatif/stream`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ input: effectiveInput, change, key: preset.key }) });
       let lang = ""; let fallback = false;
       await readSSE(stream, (event, data) => {
         const text = typeof data.text === "string" ? data.text : undefined;
+        if (event === "engine" && typeof data.before === "number" && typeof data.after === "number") patchWhatIf(id, () => ({ before: data.before as number, after: data.after as number }));
         if (event === "token" && text) { lang += text; patchWhatIf(id, () => ({ lang })); }
         if (event === "replace") { lang = text ?? ""; patchWhatIf(id, () => ({ lang: lang || null })); }
         if (event === "fallback") { fallback = true; patchWhatIf(id, () => ({ state: "degraded", message: `OpenUI could not draw this one: ${String(data.reason || "the model is unavailable")}. The engine's numbers are shown below.` })); }
@@ -155,8 +164,9 @@ export default function App() {
     <main id="content">
       <div className="demo-badge no-print" data-demo-mode="true">Demo mode · reference inputs; verify against your bill and local pump price.</div>
       {wake.state === "waking" && <div className="server-wake no-print" role="status">Starting the Switchwise server. After a quiet spell this takes up to a minute. Plans calculate on this page meanwhile.</div>}
+      {wake.ai === false && <div className="server-wake no-print" role="status">Public demo. The OpenUI-drawn screens and the Monid fuel price check are off here so no API key is spent; the demo video shows them working. Every plan and number is calculated in your browser.</div>}
       {wake.state === "unreachable" && <div className="server-wake is-error no-print" role="alert">The plan server did not answer. Plans still calculate in your browser; the generated reading and fuel price check are unavailable. <button type="button" className="text-link" onClick={() => { void wake.retry(); }}>Try again</button></div>}
-      {screen === "landing" ? <Landing onStart={() => openWizard()} onSample={() => openWizard(true)} onLearn={openLearn} /> : screen === "learn" ? <><Learn slug={learnSlug} onStart={() => openWizard()} onSample={() => openWizard(true)} /><Footer /></> : screen === "wizard" ? <Onboarding input={input} setInput={update} errors={errors} plan={calculation.plan} onScenario={selectScenario} onGenerate={() => { void generate(); }} onHome={home} saved={saved} onSave={savePlan} onLoad={loadPlan} onDelete={id => persist(saved.filter(item => item.id !== id))} /> : calculation.plan ? <PlanView input={input} effectiveInput={effectiveInput} plan={calculation.plan} errors={errors} fuelDelta={fuelDelta} setFuelDelta={setFuelDelta} onAdjust={() => { setWhatIf(null); navigate("wizard"); }} onSave={savePlan} saved={saved} onLoad={loadPlan} onDelete={id => persist(saved.filter(item => item.id !== id))} setInput={update} generatedLang={generatedLang} generationState={generationState} generationMessage={generationMessage} rendererError={rendererError} apiUrl={apiUrl} whatIf={whatIf} onWhatIf={preset => { void runWhatIf(preset); }} onKeepWhatIf={keepWhatIf} onCloseWhatIf={() => { whatIfSequence.current += 1; setWhatIf(null); }} onUseFuelPrice={useFuelPrice} onRendererError={() => { setRendererError(true); setGenerationState("degraded"); setGenerationMessage("The generated UI could not be rendered. Your local plan remains below."); }} /> : <section className="plan plan-error wrap" role="alert"><h1>Let’s check your answers.</h1><p>{calculation.error}</p><ul>{Object.values(errors).map(error => <li key={error}>{error}</li>)}</ul><button className="text-link" onClick={() => navigate("wizard")}>Review answers</button></section>}
+      {screen === "landing" ? <Landing onStart={() => openWizard()} onSample={() => openWizard(true)} onLearn={openLearn} /> : screen === "learn" ? <><Learn slug={learnSlug} onStart={() => openWizard()} onSample={() => openWizard(true)} /><Footer /></> : screen === "wizard" ? <Onboarding input={input} setInput={update} errors={errors} plan={calculation.plan} onScenario={selectScenario} onGenerate={() => { void generate(); }} onHome={home} saved={saved} onSave={savePlan} onLoad={loadPlan} onDelete={id => persist(saved.filter(item => item.id !== id))} /> : calculation.plan ? <PlanView input={input} effectiveInput={effectiveInput} plan={calculation.plan} errors={errors} fuelDelta={fuelDelta} setFuelDelta={setFuelDelta} onAdjust={() => { setWhatIf(null); navigate("wizard"); }} onSave={savePlan} saved={saved} onLoad={loadPlan} onDelete={id => persist(saved.filter(item => item.id !== id))} setInput={update} generatedLang={generatedLang} generationState={generationState} generationMessage={generationMessage} rendererError={rendererError} apiUrl={apiUrl} live={live} whatIf={whatIf} onWhatIf={preset => { void runWhatIf(preset); }} onKeepWhatIf={keepWhatIf} onCloseWhatIf={() => { whatIfSequence.current += 1; setWhatIf(null); }} onUseFuelPrice={useFuelPrice} onRendererError={() => { setRendererError(true); setGenerationState("degraded"); setGenerationMessage("The generated UI could not be rendered. Your local plan remains below."); }} /> : <section className="plan plan-error wrap" role="alert"><h1>Let’s check your answers.</h1><p>{calculation.error}</p><ul>{Object.values(errors).map(error => <li key={error}>{error}</li>)}</ul><button className="text-link" onClick={() => navigate("wizard")}>Review answers</button></section>}
     </main>
   </div>;
 }

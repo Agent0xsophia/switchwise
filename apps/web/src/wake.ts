@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-// Free hosts (Render) stop the API after ~15 minutes with no traffic. Opening the site pings it
-// straight away so it starts booting while the visitor reads, and the page says so if it is slow.
+// Hosted APIs can be slow to answer (serverless cold start). Opening the site pings the API
+// straight away, reports whether AI keys are attached, and the page says so if it is slow.
 export type WakeState = "checking" | "waking" | "ready" | "unreachable";
 
-export function useServerWake(apiUrl: string, enabled = true) {
+export function useServerWake(apiUrl: string) {
   const [state, setState] = useState<WakeState>("checking");
+  const [ai, setAi] = useState<boolean | null>(null);
   const run = useRef(0);
 
   const check = useCallback(async () => {
@@ -17,8 +18,8 @@ export function useServerWake(apiUrl: string, enabled = true) {
     try {
       const response = await fetch(`${apiUrl}/api/health`, { signal: controller.signal, cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      await response.json();
-      if (id === run.current) setState("ready");
+      const health = await response.json() as { aiEnabled?: boolean };
+      if (id === run.current) { setAi(health.aiEnabled !== false); setState("ready"); }
     } catch {
       if (id === run.current) setState("unreachable");
     } finally {
@@ -26,6 +27,6 @@ export function useServerWake(apiUrl: string, enabled = true) {
     }
   }, [apiUrl]);
 
-  useEffect(() => { if (enabled) void check(); else setState("ready"); }, [check, enabled]);
-  return { state, retry: check };
+  useEffect(() => { void check(); }, [check]);
+  return { state, ai, retry: check };
 }

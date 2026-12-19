@@ -39,3 +39,6 @@ coverage/
 *.mov
 recordings/
 
+
+# built Vercel function (produced by npm run build:api)
+api/index.mjs

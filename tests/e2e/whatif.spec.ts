@@ -2,12 +2,12 @@ import { test, expect, type Page } from "@playwright/test";
 
 /** The engine numbers come from the real server route (no model): we mock only the streamed Lang. */
 async function mockStreams(page: Page, whatIfLang: string) {
-  await page.route(/\/api\/plan$/, route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ planId: "e2e-plan" }) }));
-  await page.route(/\/api\/plan\/[^/]+\/stream/, route => route.fulfill({ status: 200, contentType: "text/event-stream", body: "event: fallback\ndata: {\"reason\":\"E2E mock\"}\n\n" }));
+  
+  await page.route(/\/api\/plan\/stream$/, route => route.fulfill({ status: 200, contentType: "text/event-stream", body: "event: fallback\ndata: {\"reason\":\"E2E mock\"}\n\n" }));
   // /api/whatif itself is NOT mocked: the real server recalculates both plans with the engine.
-  await page.route(/\/api\/whatif\/[^/]+\/stream/, route => route.fulfill({
+  await page.route(/\/api\/whatif\/stream$/, route => route.fulfill({
     status: 200, contentType: "text/event-stream",
-    body: `event: token\ndata: ${JSON.stringify({ text: whatIfLang })}\n\nevent: done\ndata: {"source":"e2e"}\n\n`,
+    body: `event: engine\ndata: {"before":2900000,"after":2930000}\n\nevent: token\ndata: ${JSON.stringify({ text: whatIfLang })}\n\nevent: done\ndata: {"source":"e2e"}\n\n`,
   }));
 }
 

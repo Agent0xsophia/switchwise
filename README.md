@@ -1,4 +1,4 @@
-﻿# Switchwise
+# Switchwise
 
 **Tell us what you power. Get today's cheapest, safest way to run it.**
 
@@ -98,13 +98,12 @@ Current: 15 unit tests and 16 browser tests (full journey, what-if keep/undo, Mo
 
 ## Deploy
 
-The site is a static build (Vercel, ercel.json at the repo root) and the API is a single bundled Node file (
-pm run build:server to Render, ender.yaml). The site reads the API address from VITE_API_URL, and the API only answers the browser origins listed in APP_ORIGIN (comma-separated).
+The whole product runs on Vercel: the site is a static build and the API is one serverless function (`api/index.mjs`, built from `apps/server` by `npm run build:api`, same address, no CORS, no sleeping server). Every API call is self-contained: the browser sends its input, the engine calculates, OpenUI streams back.
 
-1. Render: New > Blueprint > pick this repo. Fill NEBIUS_API_KEY, MONID_API_KEY and APP_ORIGIN (your Vercel URL) when asked. Free plan sleeps after 15 minutes idle; the first request then takes about a minute.
-2. Vercel: Add New > Project > this repo, framework preset Other (uses ercel.json). Add VITE_API_URL = your Render URL (no trailing slash), then Deploy.
-3. Set APP_ORIGIN on Render to the final Vercel URL and redeploy.
+- **Public demo (no keys):** Add New > Project > this repo, preset Other (settings come from `vercel.json`), Deploy. The API reports `aiEnabled: false`; the site then says the OpenUI drawings and the Monid check are off, and every plan and number still calculates in the browser. No credit is ever spent.
+- **To switch the AI on later:** add `NEBIUS_API_KEY`, `MODEL_PROVIDER=nebius`, `MODEL_NAME` and `MONID_API_KEY` in Vercel > Settings > Environment Variables, then redeploy. The site switches itself on from the health check. Keys stay server-side only.
 
+Local development (`npm run dev`) works the same way against the API on port 8787.
 ## Limitations
 
 - Tariffs and fuel prices are dated national or band references, not your exact bill or station price.

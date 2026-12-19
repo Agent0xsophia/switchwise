@@ -1,7 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 async function mockPlanService(page: Page) {
-  await page.route(/\/api\/plan$/, route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ planId: "e2e-local" }) }));
-  await page.route(/\/api\/plan\/[^/]+\/stream/, route => route.fulfill({
+  await page.route(/\/api\/plan\/stream$/, route => route.fulfill({
     status: 200,
     contentType: "text/event-stream",
     body: "event: fallback\ndata: {\"reason\":\"E2E local mock: generation service not used\"}\n\n",
