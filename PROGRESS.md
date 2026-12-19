@@ -76,3 +76,5 @@ Done: small fixes, V4 ochre, what-if taps, Monid price extraction + Use this pri
 Rerun 2026-12-19 11:26: typecheck, build, 15/15 unit, 16/16 Playwright all pass.
 
 2026-12-19: First public push to github.com/Agent0xsophia/switchwise as agent0xsophia. Not pushed: .env, node_modules, competitor/reference screenshots (docs/research, docs/design-proposal, docs/review), probe.ts.
+
+2026-12-19: Submission is on burnthechat.com (not Devpost). Entry: name, one line, Application track, repo, ~1 min video, select Best Use of Monid, optional Leaderboard; plus a public X/LinkedIn post tagging @openuidev with the project link.

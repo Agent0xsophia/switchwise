@@ -30,13 +30,16 @@ Keep it under 75 seconds. Judges watch many demos.
 
 1. Upload to YouTube (Unlisted is fine) or Loom; copy the link.
 2. Commit and push to your GitHub repo (you own Git).
-3. On the Devpost form, edit the submission:
-   - Demo video link: paste it.
-   - Repository: your GitHub URL.
-   - **Tick "Best Use of Monid"** (you must do this; it is a separate prize).
-   - Confirm OpenUI is ticked as required tech.
-4. Post on X and LinkedIn, tagging **@openuidev**:
+3. On https://www.burnthechat.com/ (signed in as the same account that saved the first entry), open your entry ("Make another entry" / edit) and fill:
+   - **Name** and **one line** on what it does.
+   - **Track: Application.**
+   - **Repo link:** https://github.com/Agent0xsophia/switchwise
+   - **Demo video:** the link from step 1.
+   - **Best Use of Monid:** select it. The demo must show Monid working (it does: the fuel price check and "Use this price").
+   - **Leaderboard:** keep it selected if you want the Hottest Build (most upvotes) prize.
+   - Live link is optional; a video is enough.
+4. Post **publicly** on X and/or LinkedIn, tagging **@openuidev** (or OpenUI) and including the project link. A live post is required: your entry only counts once it is verified. Use the same project link as the entry.
 
    > Nigerian power costs are a guessing game: grid band + petrol + outages. Switchwise turns it into one honest monthly number, lets you tap "what if fuel goes up 20%" and have OpenUI draw the comparison live, and checks real fuel-price news through Monid. Model never calculates; the engine does, and every screen is validated. Built for the @openuidev Buildathon. [video link] [repo link]
 
-5. Submit before **Dec 20, 11:59 PM PT** (that is **Dec 21, 8:59 AM Lagos time**).
+5. Finish before **Dec 20** closes (PT; that is early morning Dec 21 Lagos time). Voting closes **Dec 21**, winners are announced **Dec 22**. You can edit the entry until close, but changing the repo link means a new post and a new review.
