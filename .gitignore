@@ -15,3 +15,27 @@ docs/design-proposal/**
 docs/review/**
 docs/web/**
 probe.ts
+
+# secrets and local files never go to Git
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+*.log
+*.local
+.DS_Store
+Thumbs.db
+*.sqlite
+*.db
+coverage/
+.vscode/
+.idea/
+*.zip
+*.mp4
+*.mov
+recordings/
+
