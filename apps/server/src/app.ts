@@ -55,7 +55,9 @@ async function streamScreen(req: Request, res: Response, results: PlanResult[], 
   res.write(`event: engine\ndata: ${JSON.stringify({ result: results[0], results, ...extraEngine })}\n\n`);
   let fullText = "";
   const abort = new AbortController();
-  req.on("close", () => abort.abort());
+  // A client disconnect ends the response before we finish. Do not listen on the request: on current
+  // Node, req "close" fires as soon as the body has been read, which cancelled every reading.
+  res.on("close", () => { if (!res.writableEnded) abort.abort(); });
   try {
     for await (const token of produce(abort.signal)) {
       fullText += token;
@@ -72,7 +74,7 @@ async function streamScreen(req: Request, res: Response, results: PlanResult[], 
     if (!finalVerdict.ok) throw new Error(`Rejected generated screen: ${finalVerdict.reasons.slice(0, 2).join("; ")}`);
     res.write(`event: done\ndata: ${JSON.stringify({ source: "model", characters: fullText.length })}\n\n`);
   } catch (error) {
-    if (req.destroyed || res.destroyed) return;
+    if (res.destroyed || res.writableEnded) return;
     res.write(`event: replace\ndata: ${JSON.stringify({ text: "" })}\n\n`);
     res.write(`event: fallback\ndata: ${JSON.stringify({ reason: error instanceof Error ? error.message : "model_unavailable" })}\n\n`);
     res.write("event: done\ndata: {\"source\":\"fallback\"}\n\n");

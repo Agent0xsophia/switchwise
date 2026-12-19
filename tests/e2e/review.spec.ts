@@ -30,7 +30,7 @@ for (const theme of ["dark", "light"] as const) {
       await page.emulateMedia({ colorScheme: theme });
       await page.addInitScript(value => localStorage.setItem("switchwise-theme", value), theme);
       await page.route(/\/api\/plan$/, route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ planId: "review-local" }) }));
-      await page.route(/\/api\/plan\/[^/]+\/stream/, route => route.fulfill({ status: 200, contentType: "text/event-stream", body: "event: fallback\ndata: {\"reason\":\"Review capture only; no generated-reading service was contacted\"}\n\n" }));
+      await page.route(/\/api\/plan\/stream$/, route => route.fulfill({ status: 200, contentType: "text/event-stream", body: "event: fallback\ndata: {\"reason\":\"Review capture only; no generated-reading service was contacted\"}\n\n" }));
       const noOverflow = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
       const capture = async (screen: string, full = false) => {
         await page.screenshot({ path: resolve(reviewDir, `${theme}-${viewport.name}-${screen}${full ? "-full" : ""}.png`), fullPage: full });

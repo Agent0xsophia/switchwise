@@ -46,3 +46,7 @@ api/index.mjs
 .env*
 .vercel
 
+
+# X account assets and other local-only brand files (kept off GitHub)
+brand/
+

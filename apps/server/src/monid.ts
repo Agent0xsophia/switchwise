@@ -111,7 +111,26 @@ export async function fuelNewsSignal(city: string, fuel: "petrol" | "diesel" = "
       const priceMention = pickPriceMention(results.slice(0, 8));
       const cost = Number(run.json.billing?.reportedCost?.value ?? 0) / 1_000_000;
       if (headlines.length) {
+        // One extra, still read-only lookup with a "per litre" wording when the first query named no
+        // price. Prices are read from those story titles and snippets too, never invented.
+        let finalHeadlines = headlines;
+        let finalMention = priceMention;
+        if (!priceMention) {
+          try {
+            const second = await call("/v1/run", { provider: tool.provider, endpoint: tool.endpoint, maxCost: tool.maxCost, input: tool.input(`${fuel} price ${place} naira per litre`) });
+            const secondOutput = second.json.output ?? second.json.providerResponse?.body ?? {};
+            const secondResults: any[] = Array.isArray(secondOutput.results) ? secondOutput.results : [];
+            const seen = new Set(results.map(item => item?.url));
+            const more = secondResults
+              .filter(item => typeof item?.url === "string" && typeof item?.title === "string" && !seen.has(item.url) && !SOCIAL_HOSTS.has(hostOf(item.url) ?? ""))
+              .slice(0, 3 - finalHeadlines.length)
+              .map(item => ({ title: String(item.title).slice(0, 160), url: item.url, source: hostOf(item.url), publishedAt: typeof item.published_date === "string" ? new Date(item.published_date).toISOString() : typeof item.publishedDate === "string" ? item.publishedDate : undefined }));
+            finalHeadlines = [...finalHeadlines, ...more].slice(0, 3);
+            finalMention = pickPriceMention(secondResults.slice(0, 8));
+          } catch { /* the first result stands */ }
+        }
         const value: LiveSignal = { status: "ok", query, headlines, priceMention, checkedAt: new Date().toISOString(), costUsd: Number.isFinite(cost) ? cost : undefined };
+        value.headlines = finalHeadlines; value.priceMention = finalMention;
         cache.set(query, { value, until: Date.now() + 6 * 60 * 60_000 });
         return value;
       }

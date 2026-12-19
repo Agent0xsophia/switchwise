@@ -23,7 +23,7 @@ for (const theme of ["dark", "light"] as const) {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
       await page.addInitScript(value => localStorage.setItem("switchwise-theme", value), theme);
       await page.route(/\/api\/plan$/, route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ planId: "axe-local" }) }));
-      await page.route(/\/api\/plan\/[^/]+\/stream/, route => route.fulfill({ status: 200, contentType: "text/event-stream", body: "event: fallback\ndata: {\"reason\":\"Accessibility review only; generation service mocked\"}\n\n" }));
+      await page.route(/\/api\/plan\/stream$/, route => route.fulfill({ status: 200, contentType: "text/event-stream", body: "event: fallback\ndata: {\"reason\":\"Accessibility review only; generation service mocked\"}\n\n" }));
       await page.goto("/");
       await expect(page.getByRole("heading", { name: /Know what your power really costs/i })).toBeVisible();
       await audit(page, `${name}-landing`, findings);
