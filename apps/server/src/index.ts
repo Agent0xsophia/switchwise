@@ -11,8 +11,12 @@ import { validateLang } from "./validate.js";
 
 const app = express();
 app.disable("x-powered-by");
-// The configured app origin, plus its localhost/127.0.0.1 twin so local previews work either way.
-const origins = new Set([config.appOrigin, config.appOrigin.replace("://localhost", "://127.0.0.1"), config.appOrigin.replace("://127.0.0.1", "://localhost")]);
+// APP_ORIGIN may list several comma-separated origins (e.g. the Vercel site plus local dev).
+// Each origin also gets its localhost/127.0.0.1 twin so local previews work either way.
+const configured = config.appOrigin.split(",").map((value) => value.trim()).filter(Boolean);
+const origins = new Set(
+  configured.flatMap((value) => [value, value.replace("://localhost", "://127.0.0.1"), value.replace("://127.0.0.1", "://localhost")]),
+);
 app.use(cors({ origin: (origin, done) => done(null, !origin || origins.has(origin)), methods: ["GET", "POST"] }));
 app.use(express.json({ limit: "100kb" }));
 
@@ -131,4 +135,5 @@ app.post("/api/tools/monid", async (req, res) => {
 });
 
 app.use((_req, res) => res.status(404).json({ error: "Not found" }));
-app.listen(config.port, "127.0.0.1", () => console.log(`Switchwise API listening on http://127.0.0.1:${config.port}`));
+const host = process.env.HOST ?? "127.0.0.1";
+app.listen(config.port, host, () => console.log(`Switchwise API listening on http://${host}:${config.port} (${origins.size} allowed origins)`));

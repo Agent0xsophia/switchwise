@@ -1,4 +1,4 @@
-# Switchwise
+﻿# Switchwise
 
 **Tell us what you power. Get today's cheapest, safest way to run it.**
 
@@ -39,7 +39,7 @@ Light and dark mode, phone and desktop:
 The model never calculates. The deterministic engine (`packages/engine`) produces every naira, litre, kVA and kWh figure. The server turns the engine result into **pre-formatted OpenUI Lang lines** (Stat lines, tables) and the model only chooses and arranges them into a screen:
 
 ```
-cost = Stat("Monthly power cost", "₦26,025", "Grid bill plus generator fuel")
+cost = Stat("Monthly power cost", "â‚¦26,025", "Grid bill plus generator fuel")
 root = Stack("normal", [
   Card("Your month", "default", [cost]),
   Card("What to do today", "blue", [Text("Start with the cheapest change.", "normal")])
@@ -52,7 +52,7 @@ The reading and every what-if are generated live on **Nebius Token Factory** (`Q
 
 ## How Monid is used
 
-The server calls Monid's `/v1/run` with fixed, reviewed, read-only news-search mappings (Tavily news search, Exa as fallback), a per-call `maxCost`, a 6-hour cache and a 3-result limit. Prices are read from the news text with a strict rule: a figure must sit next to a litre unit and be between ₦500 and ₦10,000 per litre. Social-media posts are ignored, and when several stories agree the most common price wins. A found price is a **suggestion** shown with its story and date. It only enters the calculation after the user taps it.
+The server calls Monid's `/v1/run` with fixed, reviewed, read-only news-search mappings (Tavily news search, Exa as fallback), a per-call `maxCost`, a 6-hour cache and a 3-result limit. Prices are read from the news text with a strict rule: a figure must sit next to a litre unit and be between â‚¦500 and â‚¦10,000 per litre. Social-media posts are ignored, and when several stories agree the most common price wins. A found price is a **suggestion** shown with its story and date. It only enters the calculation after the user taps it.
 
 ## Trust model
 
@@ -95,6 +95,15 @@ npx playwright test      # Windows PowerShell: $env:PLAYWRIGHT_BROWSERS_PATH="$P
 ```
 
 Current: 15 unit tests and 16 browser tests (full journey, what-if keep/undo, Monid tap-to-use, blog routing, theme, WCAG AA accessibility in light and dark, phone and desktop) all pass.
+
+## Deploy
+
+The site is a static build (Vercel, ercel.json at the repo root) and the API is a single bundled Node file (
+pm run build:server to Render, ender.yaml). The site reads the API address from VITE_API_URL, and the API only answers the browser origins listed in APP_ORIGIN (comma-separated).
+
+1. Render: New > Blueprint > pick this repo. Fill NEBIUS_API_KEY, MONID_API_KEY and APP_ORIGIN (your Vercel URL) when asked. Free plan sleeps after 15 minutes idle; the first request then takes about a minute.
+2. Vercel: Add New > Project > this repo, framework preset Other (uses ercel.json). Add VITE_API_URL = your Render URL (no trailing slash), then Deploy.
+3. Set APP_ORIGIN on Render to the final Vercel URL and redeploy.
 
 ## Limitations
 

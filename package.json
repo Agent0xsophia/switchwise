@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "switchwise",
   "version": "0.1.0",
   "private": true,
@@ -12,6 +12,7 @@
     "dev:web": "npm run dev -w @switchwise/web",
     "dev:api": "npm run dev -w @switchwise/server",
     "build": "npm run build -w @switchwise/web",
+    "build:server": "node scripts/build-server.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

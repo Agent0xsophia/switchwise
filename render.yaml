@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: switchwise-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci && npm run build:server
+    startCommand: node apps/server/dist/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: HOST
+        value: 0.0.0.0
+      - key: MODEL_PROVIDER
+        value: nebius
+      - key: MODEL_BASE_URL
+        value: https://api.tokenfactory.nebius.com/v1/
+      - key: MODEL_NAME
+        value: Qwen/Qwen3-30B-A3B-Instruct-2507
+      - key: MODEL_MAX_COST_KOBO
+        value: 20
+      - key: MONID_MAX_COST_USD
+        value: 0.01
+      - key: APP_ORIGIN
+        sync: false
+      - key: NEBIUS_API_KEY
+        sync: false
+      - key: MONID_API_KEY
+        sync: false
