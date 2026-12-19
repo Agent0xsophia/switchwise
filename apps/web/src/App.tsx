@@ -9,6 +9,7 @@ import { useTheme, ThemeButton } from "./Theme";
 import { PlanView, type GenerationState, type SavedPlan } from "./PlanView";
 import { readSSE } from "./stream";
 import type { WhatIfPreset } from "./whatif";
+import { useServerWake } from "./wake";
 import "./styles.css";
 import "./redesign.css";
 import "./v3.css";
@@ -44,6 +45,8 @@ export default function App() {
   const requestSequence = useRef(0);
   const savedSequence = useRef(0);
   const { theme, toggle } = useTheme();
+  // A hosted API on a free plan sleeps; skip the check on a local dev API.
+  const wake = useServerWake(apiUrl, !/\/\/(127\.0\.0\.1|localhost)(:|$)/.test(apiUrl));
   const errors = useMemo(() => validatePlan(input), [input]);
   const effectiveInput = useMemo(() => ({ ...input, battery: input.battery ?? { dod: 0.8, efficiency: 0.85 }, generator: input.generator ? { ...input.generator, fuelPriceKoboPerLitre: Math.round(input.generator.fuelPriceKoboPerLitre * (1 + fuelDelta / 100)) } : undefined }), [input, fuelDelta]);
   const navigate = (next: Screen, path = "/", slug: LearnSlug | null = null) => {
@@ -151,6 +154,8 @@ export default function App() {
     <header className="top"><div className="wrap"><a className="logo" href="/" aria-label="Switchwise home" onClick={event => { event.preventDefault(); home(); }}>switch<b>wise</b><sup>NG</sup></a>{screen === "landing" && <nav className="nav" aria-label="Main navigation"><a href="/learn/how-it-works" onClick={event => { event.preventDefault(); openLearn("how-it-works"); }}>How it works</a><a href="/learn/sample-plan" onClick={event => { event.preventDefault(); openLearn("sample-plan"); }}>Sample plan</a><a href="/learn" onClick={event => { event.preventDefault(); openLearn(null); }}>Blog</a></nav>}<ThemeButton theme={theme} toggle={toggle} /></div></header>
     <main id="content">
       <div className="demo-badge no-print" data-demo-mode="true">Demo mode · reference inputs; verify against your bill and local pump price.</div>
+      {wake.state === "waking" && <div className="server-wake no-print" role="status">Starting the Switchwise server. After a quiet spell this takes up to a minute. Plans calculate on this page meanwhile.</div>}
+      {wake.state === "unreachable" && <div className="server-wake is-error no-print" role="alert">The plan server did not answer. Plans still calculate in your browser; the generated reading and fuel price check are unavailable. <button type="button" className="text-link" onClick={() => { void wake.retry(); }}>Try again</button></div>}
       {screen === "landing" ? <Landing onStart={() => openWizard()} onSample={() => openWizard(true)} onLearn={openLearn} /> : screen === "learn" ? <><Learn slug={learnSlug} onStart={() => openWizard()} onSample={() => openWizard(true)} /><Footer /></> : screen === "wizard" ? <Onboarding input={input} setInput={update} errors={errors} plan={calculation.plan} onScenario={selectScenario} onGenerate={() => { void generate(); }} onHome={home} saved={saved} onSave={savePlan} onLoad={loadPlan} onDelete={id => persist(saved.filter(item => item.id !== id))} /> : calculation.plan ? <PlanView input={input} effectiveInput={effectiveInput} plan={calculation.plan} errors={errors} fuelDelta={fuelDelta} setFuelDelta={setFuelDelta} onAdjust={() => { setWhatIf(null); navigate("wizard"); }} onSave={savePlan} saved={saved} onLoad={loadPlan} onDelete={id => persist(saved.filter(item => item.id !== id))} setInput={update} generatedLang={generatedLang} generationState={generationState} generationMessage={generationMessage} rendererError={rendererError} apiUrl={apiUrl} whatIf={whatIf} onWhatIf={preset => { void runWhatIf(preset); }} onKeepWhatIf={keepWhatIf} onCloseWhatIf={() => { whatIfSequence.current += 1; setWhatIf(null); }} onUseFuelPrice={useFuelPrice} onRendererError={() => { setRendererError(true); setGenerationState("degraded"); setGenerationMessage("The generated UI could not be rendered. Your local plan remains below."); }} /> : <section className="plan plan-error wrap" role="alert"><h1>Let’s check your answers.</h1><p>{calculation.error}</p><ul>{Object.values(errors).map(error => <li key={error}>{error}</li>)}</ul><button className="text-link" onClick={() => navigate("wizard")}>Review answers</button></section>}
     </main>
   </div>;
