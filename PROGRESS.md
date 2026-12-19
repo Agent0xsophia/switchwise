@@ -74,3 +74,5 @@
 Done: small fixes, V4 ochre, what-if taps, Monid price extraction + Use this price, e2e tests, README rewritten, screenshots in docs/screenshots, demo script in docs/demo-script.md. Left for the user (needs their accounts): record ~60s demo, upload to YouTube/Loom, push to GitHub, submit form with Best Use of Monid ticked, post on X/LinkedIn tagging @openuidev.
 
 Rerun 2026-12-19 11:26: typecheck, build, 15/15 unit, 16/16 Playwright all pass.
+
+2026-12-19: First public push to github.com/Agent0xsophia/switchwise as agent0xsophia. Not pushed: .env, node_modules, competitor/reference screenshots (docs/research, docs/design-proposal, docs/review), probe.ts.
